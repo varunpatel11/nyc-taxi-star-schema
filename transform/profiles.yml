@@ -1,0 +1,12 @@
+nyc_taxi:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('NYC_TAXI_DUCKDB_PATH', 'data/warehouse.duckdb') }}"
+      threads: 2
+      # Sized for a laptop: DuckDB spills to <path>.tmp/ when a query needs more than this.
+      settings:
+        memory_limit: "{{ env_var('NYC_TAXI_DUCKDB_MEMORY', '1GB') }}"
+        threads: 2
+        preserve_insertion_order: false

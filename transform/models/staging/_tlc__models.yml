@@ -1,0 +1,42 @@
+models:
+  - name: stg_tlc__yellow_trips
+    description: >
+      Typed and renamed trip records, one row per raw record. Rows are never dropped here;
+      rows that break a cleansing rule carry an exclusion_reason.
+    columns:
+      - name: trip_key
+        description: md5 over every attribute of the record. Not unique here (exact duplicates exist in raw).
+      - name: source_file_name
+        data_tests: [not_null]
+      - name: source_file_month
+        description: Month of the file the row arrived in (from the file name), not the pickup month.
+        data_tests: [not_null]
+      - name: ingested_at
+        description: When the file's current content landed (from the manifest). The incremental watermark.
+        data_tests: [not_null]
+      - name: is_late_arriving
+        description: Pickup falls before the month of the file the row arrived in.
+      - name: exclusion_reason
+        description: Null when the row is valid; otherwise the first cleansing rule it broke.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - missing_timestamp
+                  - pickup_outside_file_window
+                  - non_positive_duration
+                  - duration_over_24h
+                  - negative_amount
+
+  - name: stg_tlc__taxi_zones
+    description: TLC taxi zone lookup, typed and renamed.
+    columns:
+      - name: location_id
+        data_tests: [unique, not_null]
+      - name: borough
+        data_tests: [not_null]
+      - name: service_zone
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Yellow Zone", "Boro Zone", "Airports", "EWR", "N/A"]

@@ -1,0 +1,22 @@
+sources:
+  - name: tlc
+    description: Files landed by `nyc-taxi-ingest` in the raw landing directory ($NYC_TAXI_RAW_DIR, default data/raw).
+    tables:
+      - name: yellow_tripdata
+        description: >
+          TLC yellow taxi trip records, one Parquet file per month. Read in place with
+          DuckDB's read_parquet; `filename` tells us which monthly file a row arrived in.
+        config:
+          external_location: "read_parquet('{{ env_var('NYC_TAXI_RAW_DIR', 'data/raw') }}/yellow_tripdata/yellow_tripdata_*.parquet', filename = true, union_by_name = true)"
+
+      - name: taxi_zone_lookup
+        description: TLC taxi zone lookup (LocationID -> borough, zone, service_zone).
+        config:
+          external_location: "read_csv('{{ env_var('NYC_TAXI_RAW_DIR', 'data/raw') }}/reference/taxi_zone_lookup.csv', header = true)"
+
+      - name: landing_manifest
+        description: >
+          One row per landed file with its sha256 and ingested_at_utc. ingested_at_utc moves
+          only when new content lands, so it is the incremental watermark for fact_trips.
+        config:
+          external_location: "read_json('{{ env_var('NYC_TAXI_RAW_DIR', 'data/raw') }}/_manifest.json', format = 'array')"

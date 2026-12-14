@@ -1,0 +1,53 @@
+name: nyc_taxi
+version: "0.1.0"
+config-version: 2
+profile: nyc_taxi
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages", "logs"]
+
+vars:
+  # "Upstream zone system as of" (exclusive) for the SCD2 snapshot. Airflow passes the run's
+  # data interval end. Default: apply every change in seeds/zone_changes.csv.
+  zone_as_of: "9999-12-31"
+  # Source months to re-merge even if their files are not new (backfills, reprocessing).
+  reprocess_months: []
+  # Late-arriving window: a trip is accepted if its pickup is at most this many months
+  # before the month of the file it arrived in.
+  late_arrival_max_months: 3
+
+models:
+  nyc_taxi:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    core:
+      +schema: core
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+    audit:
+      +schema: audit
+      +materialized: view
+
+seeds:
+  nyc_taxi:
+    +schema: reference
+
+snapshots:
+  nyc_taxi:
+    +schema: snapshots
+
+data_tests:
+  nyc_taxi:
+    +severity: error
