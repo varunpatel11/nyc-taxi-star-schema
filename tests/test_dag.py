@@ -3,6 +3,7 @@ job installs (it is too heavy for a laptop venv), so they are skipped everywhere
 
 from __future__ import annotations
 
+import inspect
 from pathlib import Path
 
 import pytest
@@ -19,7 +20,11 @@ def dagbag():
         from airflow.dag_processing.dagbag import DagBag
     except ImportError:  # older Airflow
         from airflow.models.dagbag import DagBag
-    return DagBag(dag_folder=str(DAGS_DIR), include_examples=False)
+    kwargs = {"dag_folder": str(DAGS_DIR)}
+    # Newer Airflow dropped this argument; examples are also off via AIRFLOW__CORE__LOAD_EXAMPLES.
+    if "include_examples" in inspect.signature(DagBag).parameters:
+        kwargs["include_examples"] = False
+    return DagBag(**kwargs)
 
 
 @pytest.fixture(scope="module")
