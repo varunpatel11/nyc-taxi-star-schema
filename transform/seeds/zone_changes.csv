@@ -1,0 +1,5 @@
+location_id,new_service_zone,effective_at,change_note
+41,Yellow Zone,2024-02-15 00:00:00,SIMULATED - not a real TLC change; drives the SCD Type 2 demo
+74,Yellow Zone,2024-02-15 00:00:00,SIMULATED - not a real TLC change; drives the SCD Type 2 demo
+75,Yellow Zone,2024-02-15 00:00:00,SIMULATED - not a real TLC change; drives the SCD Type 2 demo
+166,Yellow Zone,2024-02-15 00:00:00,SIMULATED - not a real TLC change; drives the SCD Type 2 demo

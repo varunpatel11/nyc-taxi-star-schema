@@ -1,0 +1,53 @@
+seeds:
+  - name: zone_changes
+    description: >
+      SIMULATED change log for the taxi zone lookup. TLC zones almost never change, so this
+      file invents one service_zone reassignment (four Upper Manhattan zones move from
+      "Boro Zone" to "Yellow Zone" on 2024-02-15) to exercise the SCD Type 2 snapshot.
+      It is not real TLC data.
+    config:
+      column_types:
+        location_id: integer
+        new_service_zone: varchar
+        effective_at: timestamp
+        change_note: varchar
+    columns:
+      - name: location_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_tlc__taxi_zones')
+                field: location_id
+      - name: new_service_zone
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Yellow Zone", "Boro Zone", "Airports", "EWR", "N/A"]
+      - name: effective_at
+        data_tests:
+          - not_null
+
+  - name: tlc_vendors
+    description: VendorID codes from the TLC yellow trip data dictionary.
+    config:
+      column_types: {vendor_id: integer, vendor_name: varchar}
+    columns:
+      - name: vendor_id
+        data_tests: [unique, not_null]
+
+  - name: tlc_rate_codes
+    description: RatecodeID codes from the TLC yellow trip data dictionary.
+    config:
+      column_types: {rate_code_id: integer, rate_code_description: varchar}
+    columns:
+      - name: rate_code_id
+        data_tests: [unique, not_null]
+
+  - name: tlc_payment_types
+    description: payment_type codes from the TLC yellow trip data dictionary (0 = Flex Fare, added in 2025).
+    config:
+      column_types: {payment_type_id: integer, payment_type_description: varchar}
+    columns:
+      - name: payment_type_id
+        data_tests: [unique, not_null]

@@ -1,0 +1,13 @@
+snapshots:
+  - name: snap_taxi_zones
+    description: >
+      SCD Type 2 history of the taxi zone lookup. Timestamp strategy on updated_at, so a
+      version's dbt_valid_from is the business effective date of the change, not the time the
+      snapshot happened to run. The open version ends at 9999-12-31 to keep range joins simple.
+      The only change in this project is SIMULATED (see seeds/zone_changes.csv).
+    relation: ref('int_taxi_zones_as_of')
+    config:
+      unique_key: location_id
+      strategy: timestamp
+      updated_at: updated_at
+      dbt_valid_to_current: "cast('9999-12-31' as timestamp)"
