@@ -6,6 +6,8 @@ __pycache__/
 
 # local data and warehouse (sample/ is committed on purpose)
 data/
+build/
+.airflow/
 *.duckdb
 *.duckdb.wal
 *.duckdb.tmp/
