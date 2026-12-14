@@ -1,0 +1,130 @@
+models:
+  - name: fact_trips
+    description: >
+      Trip fact. Grain: one row per distinct yellow taxi trip. Incremental MERGE on trip_key
+      with a load-time watermark, so late-arriving trips are kept and re-runs are idempotent.
+    columns:
+      - name: trip_key
+        description: md5 over every attribute of the TLC record (TLC publishes no trip id).
+        data_tests: [unique, not_null]
+      - name: pickup_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: dropoff_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: pickup_zone_sk
+        description: Zone version valid at pickup time.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_zone'), field: zone_sk}
+      - name: dropoff_zone_sk
+        description: Drop-off zone version valid at pickup time.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_zone'), field: zone_sk}
+      - name: vendor_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_vendor'), field: vendor_sk}
+      - name: rate_code_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_rate_code'), field: rate_code_sk}
+      - name: payment_type_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_payment_type'), field: payment_type_sk}
+      - name: pickup_at
+        data_tests: [not_null]
+      - name: dropoff_at
+        data_tests:
+          - not_null
+          - is_after:
+              arguments: {other_column: pickup_at}
+      - name: pickup_hour
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+                quote: false
+      - name: trip_distance_miles
+        data_tests: [non_negative]
+      - name: fare_amount
+        data_tests: [not_null, non_negative]
+      - name: tip_amount
+        data_tests: [non_negative]
+      - name: tolls_amount
+        data_tests: [non_negative]
+      - name: total_amount
+        data_tests: [not_null, non_negative]
+      - name: is_late_arriving
+        description: Pickup is before the month of the file the trip arrived in.
+        data_tests: [not_null]
+      - name: source_file_month
+        data_tests: [not_null]
+      - name: _ingested_at
+        description: Landing time of the source file content; the incremental watermark.
+        data_tests: [not_null]
+      - name: _loaded_at
+        description: dbt run that last wrote the row; downstream marts use it to find touched dates.
+        data_tests: [not_null]
+
+  - name: dim_zone
+    description: >
+      Taxi zones, SCD Type 2 (one row per version) from snap_taxi_zones. The only version
+      change in this project is SIMULATED via seeds/zone_changes.csv.
+    columns:
+      - name: zone_sk
+        data_tests: [unique, not_null]
+      - name: location_id
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+      - name: valid_to
+        data_tests:
+          - not_null
+          - is_after:
+              arguments: {other_column: valid_from}
+      - name: service_zone
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Yellow Zone", "Boro Zone", "Airports", "EWR", "N/A", "Unknown"]
+
+  - name: dim_vendor
+    columns:
+      - name: vendor_sk
+        data_tests: [unique, not_null]
+      - name: vendor_id
+        data_tests: [unique, not_null]
+
+  - name: dim_rate_code
+    columns:
+      - name: rate_code_sk
+        data_tests: [unique, not_null]
+      - name: rate_code_id
+        data_tests: [unique, not_null]
+
+  - name: dim_payment_type
+    columns:
+      - name: payment_type_sk
+        data_tests: [unique, not_null]
+      - name: payment_type_id
+        data_tests: [unique, not_null]
+
+  - name: dim_date
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+      - name: date_day
+        data_tests: [unique, not_null]
