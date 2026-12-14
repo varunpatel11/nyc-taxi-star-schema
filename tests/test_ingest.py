@@ -83,6 +83,8 @@ def test_first_run_downloads_and_writes_manifest(tmp_path):
     assert entry["etag"] == '"v1"'
     assert entry["ingested_at_utc"] == entry["last_checked_at_utc"]
     assert not list(tmp_path.rglob("*.part")), "temp files must not be left behind"
+    # Uncompressed transfer keeps HEAD sizes and ETags comparable with the manifest.
+    assert all(call.request.headers["Accept-Encoding"] == "identity" for call in responses.calls)
 
 
 @responses.activate
@@ -179,9 +181,7 @@ def test_zone_lookup_is_landed_under_reference(tmp_path):
     mock_file(ZONE_URL, b"LocationID,Borough,Zone,service_zone\n1,EWR,Newark Airport,EWR\n")
     mock_file(TRIP_URL, PAYLOAD)
 
-    result = ingest.ingest(
-        ["2024-01"], tmp_path, base_url=BASE, now=fake_clock(), session=ingest.make_session(0)
-    )
+    result = ingest.ingest(["2024-01"], tmp_path, base_url=BASE, now=fake_clock(), session=ingest.make_session(0))
 
     assert result == {"taxi_zone_lookup.csv": "downloaded", "yellow_tripdata_2024-01.parquet": "downloaded"}
     assert (tmp_path / "reference" / "taxi_zone_lookup.csv").exists()

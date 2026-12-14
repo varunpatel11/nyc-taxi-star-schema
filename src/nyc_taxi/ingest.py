@@ -127,6 +127,10 @@ def make_session(retries: int = 3) -> requests.Session:
     session.mount("http://", HTTPAdapter(max_retries=retry))
     session.mount("https://", HTTPAdapter(max_retries=retry))
     session.headers["User-Agent"] = "nyc-taxi-star-schema-ingest/0.1"
+    # Ask for the raw bytes. With gzip allowed, CloudFront compresses the zone CSV and answers
+    # HEAD with a weak ETag and the compressed length, which never matches the manifest, so
+    # the file would be downloaded again on every run.
+    session.headers["Accept-Encoding"] = "identity"
     return session
 
 
