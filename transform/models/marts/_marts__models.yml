@@ -1,0 +1,32 @@
+models:
+  - name: mart_daily_revenue_by_borough
+    description: >
+      Daily trips and revenue by pickup borough. Incremental by date: only dates touched by
+      newly loaded or re-merged fact rows are rebuilt, so late-arriving trips correct old days.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "pickup_date_key || '|' || pickup_borough"
+    columns:
+      - name: pickup_date
+        data_tests: [not_null]
+      - name: pickup_borough
+        data_tests: [not_null]
+      - name: trip_count
+        data_tests: [not_null, non_negative]
+      - name: total_amount
+        data_tests: [non_negative]
+
+  - name: mart_zone_hourly_demand
+    description: Trips per pickup zone, hour of day and day type, with a rank within each hour.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "location_id || '|' || pickup_hour || '|' || day_type"
+    columns:
+      - name: day_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: [weekday, weekend]}
+      - name: rank_in_hour
+        data_tests: [not_null]
