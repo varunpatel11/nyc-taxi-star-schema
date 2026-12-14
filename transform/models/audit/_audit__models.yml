@@ -1,0 +1,8 @@
+models:
+  - name: audit_row_reconciliation
+    description: >
+      Raw vs staging vs fact row counts per source file, with every excluded row counted by
+      cleansing rule and duplicates counted separately. Checked by assert_row_counts_reconcile.
+    columns:
+      - name: source_file_name
+        data_tests: [unique, not_null]
