@@ -257,3 +257,7 @@ Trip records and the zone lookup are published by the
 [NYC Taxi and Limousine Commission](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page).
 Vendor, rate code and payment type values follow the TLC yellow trip data dictionary. The code in this repository is MIT
 licensed.
+
+## Built with AI assistance
+
+Designed and directed by Varun Patel; AI tools (Claude) assisted with drafting code, tests and documentation under review.
