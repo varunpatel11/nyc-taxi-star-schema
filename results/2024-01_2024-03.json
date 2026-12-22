@@ -1,0 +1,236 @@
+{
+  "months": [
+    "2024-01",
+    "2024-02",
+    "2024-03"
+  ],
+  "base_url": "https://d37ci6vzurychx.cloudfront.net",
+  "environment": {
+    "python": "3.12.13",
+    "duckdb": "2.0.1",
+    "platform": "macOS-13.0-arm64-arm-64bit",
+    "cpus": 8,
+    "duckdb_memory_limit": "1GB"
+  },
+  "total_seconds": 319.8,
+  "raw_rows": 9554778,
+  "layers": {
+    "staging_rows": 9554778,
+    "fact_rows": 9414989,
+    "dim_zone_rows": 270,
+    "snapshot_rows": 269,
+    "mart_daily_rows": 721,
+    "mart_hourly_rows": 10924
+  },
+  "raw_bytes": 160389205,
+  "warehouse_bytes": 1084502016,
+  "steps": [
+    {
+      "step": "load 2024-01",
+      "ingest_actions": {
+        "taxi_zone_lookup.csv": "downloaded",
+        "yellow_tripdata_2024-01.parquet": "downloaded"
+      },
+      "ingest_seconds": 14.5,
+      "dbt_seconds": 25.0,
+      "fact_rows": 2926161,
+      "rows_written": 2926161,
+      "rows_inserted": 2926161,
+      "rows_updated": 0,
+      "late_arriving_rows_written": 10,
+      "late_arriving_pickup_dates": 1,
+      "mart_dates_rebuilt": 33,
+      "fact_late_arriving_total": 10
+    },
+    {
+      "step": "load 2024-02",
+      "ingest_actions": {
+        "taxi_zone_lookup.csv": "skipped",
+        "yellow_tripdata_2024-02.parquet": "downloaded"
+      },
+      "ingest_seconds": 13.4,
+      "dbt_seconds": 32.5,
+      "fact_rows": 5892129,
+      "rows_written": 2965968,
+      "rows_inserted": 2965968,
+      "rows_updated": 0,
+      "late_arriving_rows_written": 10,
+      "late_arriving_pickup_dates": 1,
+      "mart_dates_rebuilt": 31,
+      "fact_late_arriving_total": 20
+    },
+    {
+      "step": "load 2024-03",
+      "ingest_actions": {
+        "taxi_zone_lookup.csv": "skipped",
+        "yellow_tripdata_2024-03.parquet": "downloaded"
+      },
+      "ingest_seconds": 16.0,
+      "dbt_seconds": 49.2,
+      "fact_rows": 9414989,
+      "rows_written": 3522860,
+      "rows_inserted": 3522860,
+      "rows_updated": 0,
+      "late_arriving_rows_written": 19,
+      "late_arriving_pickup_dates": 1,
+      "mart_dates_rebuilt": 33,
+      "fact_late_arriving_total": 39
+    },
+    {
+      "step": "rerun",
+      "ingest_actions": {
+        "taxi_zone_lookup.csv": "skipped",
+        "yellow_tripdata_2024-01.parquet": "skipped",
+        "yellow_tripdata_2024-02.parquet": "skipped",
+        "yellow_tripdata_2024-03.parquet": "skipped"
+      },
+      "ingest_seconds": 0.3,
+      "dbt_seconds": 51.4,
+      "fact_rows": 9414989,
+      "rows_written": 0,
+      "rows_inserted": 0,
+      "rows_updated": 0,
+      "late_arriving_rows_written": 0,
+      "late_arriving_pickup_dates": 0,
+      "mart_dates_rebuilt": 0,
+      "fact_late_arriving_total": 39
+    },
+    {
+      "step": "reprocess 2024-02",
+      "dbt_seconds": 52.9,
+      "fact_rows": 9414989,
+      "rows_written": 2965968,
+      "rows_inserted": 0,
+      "rows_updated": 2965968,
+      "late_arriving_rows_written": 10,
+      "late_arriving_pickup_dates": 1,
+      "mart_dates_rebuilt": 31,
+      "fact_late_arriving_total": 39
+    },
+    {
+      "step": "full refresh",
+      "dbt_seconds": 63.2,
+      "fact_rows": 9414989
+    }
+  ],
+  "reconciliation": [
+    {
+      "source_file_month": "2024-01-01",
+      "raw_rows": 2964624,
+      "staged_rows": 2964624,
+      "excluded_missing_timestamp": 0,
+      "excluded_pickup_outside_window": 5,
+      "excluded_non_positive_duration": 870,
+      "excluded_duration_over_24h": 16,
+      "excluded_negative_amount": 37572,
+      "excluded_rows": 38463,
+      "valid_rows": 2926161,
+      "duplicate_rows": 0,
+      "expected_fact_rows": 2926161,
+      "fact_rows": 2926161,
+      "late_arriving_valid_rows": 10,
+      "fact_late_arriving_rows": 10
+    },
+    {
+      "source_file_month": "2024-02-01",
+      "raw_rows": 3007526,
+      "staged_rows": 3007526,
+      "excluded_missing_timestamp": 0,
+      "excluded_pickup_outside_window": 2,
+      "excluded_non_positive_duration": 803,
+      "excluded_duration_over_24h": 12,
+      "excluded_negative_amount": 40740,
+      "excluded_rows": 41557,
+      "valid_rows": 2965969,
+      "duplicate_rows": 1,
+      "expected_fact_rows": 2965968,
+      "fact_rows": 2965968,
+      "late_arriving_valid_rows": 10,
+      "fact_late_arriving_rows": 10
+    },
+    {
+      "source_file_month": "2024-03-01",
+      "raw_rows": 3582628,
+      "staged_rows": 3582628,
+      "excluded_missing_timestamp": 0,
+      "excluded_pickup_outside_window": 2,
+      "excluded_non_positive_duration": 1128,
+      "excluded_duration_over_24h": 20,
+      "excluded_negative_amount": 58618,
+      "excluded_rows": 59768,
+      "valid_rows": 3522860,
+      "duplicate_rows": 0,
+      "expected_fact_rows": 3522860,
+      "fact_rows": 3522860,
+      "late_arriving_valid_rows": 19,
+      "fact_late_arriving_rows": 19
+    }
+  ],
+  "scd2_versions": [
+    {
+      "location_id": 41,
+      "zone_name": "Central Harlem",
+      "service_zone": "Boro Zone",
+      "valid_from": "1900-01-01 00:00:00",
+      "valid_to": "2024-02-15 00:00:00",
+      "pickups": 10024
+    },
+    {
+      "location_id": 41,
+      "zone_name": "Central Harlem",
+      "service_zone": "Yellow Zone",
+      "valid_from": "2024-02-15 00:00:00",
+      "valid_to": "9999-12-31 00:00:00",
+      "pickups": 14465
+    },
+    {
+      "location_id": 74,
+      "zone_name": "East Harlem North",
+      "service_zone": "Boro Zone",
+      "valid_from": "1900-01-01 00:00:00",
+      "valid_to": "2024-02-15 00:00:00",
+      "pickups": 9005
+    },
+    {
+      "location_id": 74,
+      "zone_name": "East Harlem North",
+      "service_zone": "Yellow Zone",
+      "valid_from": "2024-02-15 00:00:00",
+      "valid_to": "9999-12-31 00:00:00",
+      "pickups": 13557
+    },
+    {
+      "location_id": 75,
+      "zone_name": "East Harlem South",
+      "service_zone": "Boro Zone",
+      "valid_from": "1900-01-01 00:00:00",
+      "valid_to": "2024-02-15 00:00:00",
+      "pickups": 27055
+    },
+    {
+      "location_id": 75,
+      "zone_name": "East Harlem South",
+      "service_zone": "Yellow Zone",
+      "valid_from": "2024-02-15 00:00:00",
+      "valid_to": "9999-12-31 00:00:00",
+      "pickups": 32956
+    },
+    {
+      "location_id": 166,
+      "zone_name": "Morningside Heights",
+      "service_zone": "Boro Zone",
+      "valid_from": "1900-01-01 00:00:00",
+      "valid_to": "2024-02-15 00:00:00",
+      "pickups": 20428
+    },
+    {
+      "location_id": 166,
+      "zone_name": "Morningside Heights",
+      "service_zone": "Yellow Zone",
+      "valid_from": "2024-02-15 00:00:00",
+      "valid_to": "9999-12-31 00:00:00",
+      "pickups": 25534
+    }
+  ],
+  "failures": []
+}

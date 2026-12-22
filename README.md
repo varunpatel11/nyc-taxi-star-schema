@@ -132,7 +132,7 @@ erDiagram
 `python scripts/run_scenario.py --months 2024-01..2024-03 --fresh` on real TLC data
 (yellow taxi, January to March 2024): WSL2 on a Windows laptop, Python 3.12, dbt-core 1.12.8,
 dbt-duckdb 1.11.1, DuckDB 2.0.1, DuckDB capped at **1 GB memory and 2 threads**. The full report
-is the JSON the script writes; these numbers are copied from it.
+is the JSON the script writes; these numbers are copied from it (re-run report committed at [`results/2024-01_2024-03.json`](results/2024-01_2024-03.json) — exact same row counts, reconciliation, and SCD2 splits; wall times differ by machine).
 
 **Row counts per layer**
 
