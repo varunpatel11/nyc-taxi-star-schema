@@ -251,9 +251,20 @@ the templated commands.
 - **Full-table tests.** Every `dbt build` tests the whole fact, which is why the March build
   takes longer than January's. At scale, scope tests to the new batch (`where` config on tests)
   and run full scans on a schedule.
-- **Republished files.** If TLC republishes a month and a trip is deleted or corrected, the old
-  version stays in the fact: the merge updates and inserts but never deletes. The fix is to
-  delete the source month's rows before merging it (`delete+insert` by `source_file_month`).
+- **Republished files & full-row hash key.** Because `trip_key` hashes every attribute (including
+  `fare_amount`, `tip_amount`, and `total_amount`), a republished file where a trip is deleted or
+  corrected (same ride, different fare) produces a **new** `trip_key` and leaves the old row in
+  `fact_trips`—silently duplicating the trip. Mitigations: replace the affected source month
+  (`delete+insert` by `source_file_month`), or move to a vendor-issued natural trip ID when the
+  upstream publishes one.
+- **No-op re-run cost (51.4 s in DuckDB).** Even when `rerun` ingests 0 new files and writes 0
+  fact rows (`results/2024-01_2024-03.json`), dbt still executes staging views over the full
+  landing directory and runs all 87 tests (most of them full-table scans). At scale, gate staging
+  reads by the manifest and scope tests to the newly ingested batch (running full-table checks
+  nightly).
+- **Verification boundary (local vs. CI).** The committed 9.4M-row report
+  (`results/2024-01_2024-03.json`) was measured locally on macOS arm64 (DuckDB 2.0.1, 1 GB memory
+  cap). GitHub Actions CI verifies the same code path on the 4,905-row biased edge-case sample.
 - **Retroactive dimension changes.** A zone change that is recorded after the trips it affects
   are loaded (a change effective in February that the snapshot first sees in April) leaves those
   trips on the old version. `assert_fact_zone_version_valid_at_pickup` would fail, and
