@@ -130,9 +130,10 @@ erDiagram
 ## Results from a real run
 
 `python scripts/run_scenario.py --months 2024-01..2024-03 --fresh` on real TLC data
-(yellow taxi, January to March 2024): WSL2 on a Windows laptop, Python 3.12, dbt-core 1.12.8,
-dbt-duckdb 1.11.1, DuckDB 2.0.1, DuckDB capped at **1 GB memory and 2 threads**. The full report
-is the JSON the script writes; these numbers are copied from it (re-run report committed at [`results/2024-01_2024-03.json`](results/2024-01_2024-03.json) — exact same row counts, reconciliation, and SCD2 splits; wall times differ by machine).
+(yellow taxi, January to March 2024): committed report at [`results/2024-01_2024-03.json`](results/2024-01_2024-03.json)
+(macOS arm64, 8 CPUs, Python 3.12.13, DuckDB 2.0.1 capped at **1 GB memory**). An earlier WSL2
+laptop run produced identical row counts, reconciliation, and SCD2 splits with faster wall times
+(168 s total). Every number below matches the committed JSON.
 
 **Row counts per layer**
 
@@ -165,20 +166,20 @@ the earlier month; they are kept too.
 
 | Step | What ran | dbt build | Fact rows written | Inserted | Updated | Mart dates rebuilt | Fact rows after |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Load 2024-01 | ingest + build | 10.8 s | 2,926,161 | 2,926,161 | 0 | 33 | 2,926,161 |
-| Load 2024-02 | ingest + build | 18.3 s | 2,965,968 | 2,965,968 | 0 | 31 | 5,892,129 |
-| Load 2024-03 | ingest + build | 26.3 s | 3,522,860 | 3,522,860 | 0 | 33 | 9,414,989 |
-| Re-run, nothing new | ingest (4 files skipped, 1.5 s) + build | 21.0 s | **0** | 0 | 0 | 0 | 9,414,989 |
-| Reprocess 2024-02 | build with `reprocess_months` | 27.0 s | 2,965,968 | **0** | 2,965,968 | 31 | 9,414,989 |
-| Full refresh | `--full-refresh -s fact_trips+` | 36.6 s | | | | | 9,414,989 |
+| Load 2024-01 | ingest + build | 25.0 s | 2,926,161 | 2,926,161 | 0 | 33 | 2,926,161 |
+| Load 2024-02 | ingest + build | 32.5 s | 2,965,968 | 2,965,968 | 0 | 31 | 5,892,129 |
+| Load 2024-03 | ingest + build | 49.2 s | 3,522,860 | 3,522,860 | 0 | 33 | 9,414,989 |
+| Re-run, nothing new | ingest (4 files skipped, 0.3 s) + build | 51.4 s | **0** | 0 | 0 | 0 | 9,414,989 |
+| Reprocess 2024-02 | build with `reprocess_months` | 52.9 s | 2,965,968 | **0** | 2,965,968 | 31 | 9,414,989 |
+| Full refresh | `--full-refresh -s fact_trips+` | 63.2 s | | | | | 9,414,989 |
 
 Checks that passed (the script exits non-zero otherwise): the re-run left the fact and mart
 content fingerprints unchanged; the reprocess rewrote February in place with the same content;
 the full refresh produced exactly the same fact and mart as the incremental runs; the four
 changed zones have two versions each and trips attach to both. Every incremental build ran all
 104 dbt nodes (12 models, 4 seeds, 1 snapshot, 87 tests) green; the full refresh ran its 49
-downstream nodes green. Whole scenario: **168 s**, including about 26 s of downloads. Peak
-memory of the largest process: about 2 GB. The DuckDB file ends at 1.1 GB.
+downstream nodes green. Whole scenario: **319.8 s**, including 43.9 s of downloads. The DuckDB
+file ends at **1.08 GB** (`1,084,502,016` bytes).
 
 **SCD2 effect** (`analyses/scd2_service_zone_by_week.sql`): trips in the four reassigned zones
 are reported as "Boro Zone" up to 2024-02-14 and "Yellow Zone" from 2024-02-15. The week of
